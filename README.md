@@ -11,6 +11,10 @@ This tool provides a workflow for:
 3. **Storing** processed data in ChromaDB for efficient similarity-based querying
 4. **Generating** comprehensive review reports combining static analysis, best practices validation, and historical PR insights
 
+## Blog Article
+
+Read the full story and technical details in the blog post: [Automating Code Reviews with AI: Building a RAG-Powered Logic Apps Review Tool](https://medium.com/@jacobschwarz00/automating-code-reviews-with-ai-building-a-rag-powered-logic-apps-review-tool-9545f92adc11)
+
 ## Architecture
 ```
 azure-devops-reviewer/
