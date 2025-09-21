@@ -1,0 +1,170 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "actions": {
+            "Get_the_current_forecast_for_today": {
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m",
+                    "method": "GET"
+                },
+                "runAfter": {},
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Terminate_-_Failure_-_copy": {
+                "type": "Terminate",
+                "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                        "code": "HTTP_FAIL",
+                        "message": "The API call to the get the forecast failed "
+                    }
+                },
+                "runAfter": {
+                    "Get_the_current_forecast": [
+                        "TIMEDOUT",
+                        "FAILED"
+                    ]
+                }
+            },
+            "Parse_Weather_API_JSON": {
+                "type": "ParseJson",
+                "inputs": {
+                    "content": "@body('Get_the_current_forecast')",
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "latitude": {
+                                "type": "number"
+                            },
+                            "longitude": {
+                                "type": "number"
+                            },
+                            "generationtime_ms": {
+                                "type": "number"
+                            },
+                            "utc_offset_seconds": {
+                                "type": "integer"
+                            },
+                            "timezone": {
+                                "type": "string"
+                            },
+                            "timezone_abbreviation": {
+                                "type": "string"
+                            },
+                            "elevation": {
+                                "type": "integer"
+                            },
+                            "current_units": {
+                                "type": "object",
+                                "properties": {
+                                    "time": {
+                                        "type": "string"
+                                    },
+                                    "interval": {
+                                        "type": "string"
+                                    },
+                                    "temperature_2m": {
+                                        "type": "string"
+                                    },
+                                    "wind_speed_10m": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "current": {
+                                "type": "object",
+                                "properties": {
+                                    "time": {
+                                        "type": "string"
+                                    },
+                                    "interval": {
+                                        "type": "integer"
+                                    },
+                                    "temperature_2m": {
+                                        "type": "number"
+                                    },
+                                    "wind_speed_10m": {
+                                        "type": "number"
+                                    }
+                                }
+                            },
+                            "hourly_units": {
+                                "type": "object",
+                                "properties": {
+                                    "time": {
+                                        "type": "string"
+                                    },
+                                    "temperature_2m": {
+                                        "type": "string"
+                                    },
+                                    "relative_humidity_2m": {
+                                        "type": "string"
+                                    },
+                                    "wind_speed_10m": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "hourly": {
+                                "type": "object",
+                                "properties": {
+                                    "time": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "temperature_2m": {
+                                        "type": "array"
+                                    },
+                                    "relative_humidity_2m": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "wind_speed_10m": {
+                                        "type": "array"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Get_the_current_forecast": [
+                        "SUCCEEDED"
+                    ]
+                }
+            },
+            "Terminate_-_Success": {
+                "type": "Terminate",
+                "inputs": {
+                    "runStatus": "Succeeded"
+                },
+                "runAfter": {
+                    "Parse_Weather_API_JSON": [
+                        "SUCCEEDED"
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "triggers": {
+            "Every_day_at_11am": {
+                "type": "Recurrence",
+                "recurrence": {
+                    "interval": 1,
+                    "frequency": "Day"
+                }
+            }
+        }
+    },
+    "kind": "Stateful"
+}
